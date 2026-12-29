@@ -1,0 +1,33 @@
+name: Build iOS Simulator App for Appetize
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build for iOS Simulator (arm64)
+        run: |
+          xcodebuild \
+            -project LADISimulator.xcodeproj \
+            -scheme LADISimulator \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -derivedDataPath build \
+            -destination "generic/platform=iOS Simulator" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Zip .app bundle
+        run: |
+          cd build/Build/Products/Debug-iphonesimulator
+          zip -ry "$GITHUB_WORKSPACE/LADISimulator.app.zip" LADISimulator.app
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LADISimulator-appetize
+          path: LADISimulator.app.zip
